@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>J.A.R.V.I.S ULTRA — Stark AI v9.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Core palette */
+  --c:#00d4ff;--c2:#00aacc;--c3:rgba(0,212,255,0.14);--c4:rgba(0,212,255,0.05);
+  --g:#f0a500;--g2:#c87800;--g3:rgba(240,165,0,0.13);
+  --r:#ff4455;--r2:rgba(255,68,85,0.13);
+  --gr:#00ff88;--gr2:rgba(0,255,136,0.12);
+  --pu:#a855f7;--pu2:rgba(168,85,247,0.13);
+  --bg:#010308;--bg2:rgba(2,10,22,0.93);--bg3:rgba(1,5,14,0.97);
+  --bd:rgba(0,212,255,0.2);--bd2:rgba(0,212,255,0.08);
+  --tx:#c8eeff;--txd:rgba(0,212,255,0.42);--txm:rgba(0,212,255,0.68);
+  --mn:'Share Tech Mono',monospace;--dp:'Orbitron',sans-serif;--bd-f:'Rajdhani',sans-serif;
+  --gl:0 0 20px rgba(0,212,255,0.32);--gls:0 0 40px rgba(0,212,255,0.55);
+  --glg:0 0 20px rgba(240,165,0,0.32);--glpu:0 0 20px rgba(168,85,247,0.32);
+  --rnd:3px;
+  --panel-shadow:0 4px 30px rgba(0,0,0,0.6),inset 0 1px 0 rgba(0,212,255,0.08);
+}
+
+html,body{height:100%;background:var(--bg);overflow:hidden;font-family:var(--bd-f);color:var(--tx)}
+
+/* === BACKGROUND === */
+#bg-grid{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(0,212,255,0.022) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(0,212,255,0.022) 1px,transparent 1px);
+  background-size:48px 48px}
+#bg-radial{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(0,212,255,0.04),transparent 70%)}
+#bg-corner1{position:fixed;top:-120px;left:-120px;width:400px;height:400px;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(0,212,255,0.06),transparent 70%)}
+#bg-corner2{position:fixed;bottom:-120px;right:-120px;width:400px;height:400px;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(240,165,0,0.05),transparent 70%)}
+#scan{position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px)}
+#sweep{position:fixed;left:0;right:0;height:1px;pointer-events:none;z-index:9998;
+  background:linear-gradient(90deg,transparent,rgba(0,212,255,0.25) 30%,rgba(240,165,0,0.2) 70%,transparent);
+  animation:sweepAnim 9s linear infinite;opacity:0.5}
+@keyframes sweepAnim{0%{top:-1px}100%{top:100vh}}
+
+/* === LAYOUT === */
+#app{position:relative;z-index:2;display:grid;
+  grid-template-columns:220px 1fr 185px;
+  grid-template-rows:66px 1fr 148px;
+  height:100vh;padding:9px;gap:8px}
+
+/* === PANELS === */
+.pnl{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--rnd);
+  backdrop-filter:blur(20px);position:relative;overflow:hidden;
+  box-shadow:var(--panel-shadow)}
+.pnl::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--c),var(--g),transparent);
+  opacity:0.4;pointer-events:none}
+.pnl::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(0,212,255,0.018) 0%,transparent 50%)}
+.cc{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.cc2{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+
+/* === TOPBAR === */
+#topbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px}
+.brand{display:flex;align-items:center;gap:14px}
+/* Arc Reactor */
+.arc{position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0;width:50px;height:50px}
+.arc-r{position:absolute;border-radius:50%;border-style:solid;border-color:var(--c);animation:rot linear infinite}
+.arc-r:nth-child(1){width:50px;height:50px;border-width:1.5px;border-top-color:transparent;border-right-color:transparent;animation-duration:3.5s}
+.arc-r:nth-child(2){width:37px;height:37px;border-width:1px;border-bottom-color:transparent;border-left-color:transparent;animation-duration:2.2s;animation-direction:reverse;border-color:var(--g)}
+.arc-r:nth-child(3){width:25px;height:25px;border-width:1px;border-top-color:transparent;animation-duration:1.5s;border-color:rgba(0,212,255,0.6)}
+.arc-core{width:10px;height:10px;border-radius:50%;background:var(--c);position:relative;z-index:2;
+  box-shadow:0 0 8px var(--c),0 0 20px var(--c),0 0 40px rgba(0,212,255,0.5);
+  animation:pulseCore 2.4s ease-in-out infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes pulseCore{0%,100%{box-shadow:0 0 8px var(--c),0 0 18px var(--c)}50%{box-shadow:0 0 15px var(--c),0 0 35px var(--c),0 0 60px rgba(0,212,255,0.4)}}
+.brand-name{font-family:var(--dp);font-size:21px;font-weight:900;letter-spacing:7px;color:var(--c);text-shadow:var(--gl)}
+.brand-sub{font-size:8.5px;color:var(--txd);letter-spacing:3.5px;margin-top:2px;font-weight:300;font-family:var(--mn)}
+.top-chips{display:flex;align-items:center;gap:18px;flex:1;justify-content:center}
+.chip{font-family:var(--mn);font-size:8.5px;color:var(--txd);letter-spacing:1px;text-align:center;line-height:2}
+.chip .v{color:var(--c);display:block;font-size:10px}
+.chip .v.g{color:var(--g)}.chip .v.pu{color:var(--pu)}
+.chip-badge{padding:1px 6px;border-radius:2px;font-size:8px;border:1px solid;font-family:var(--mn)}
+.cb-c{color:var(--c);border-color:rgba(0,212,255,0.3);background:var(--c4)}
+.cb-g{color:var(--g);border-color:rgba(240,165,0,0.3);background:var(--g3)}
+.cb-pu{color:var(--pu);border-color:rgba(168,85,247,0.3);background:var(--pu2)}
+#topbar-right{display:flex;align-items:center;gap:14px;flex-shrink:0}
+#clk{font-family:var(--dp);font-size:15px;font-weight:700;color:var(--c);text-shadow:var(--gl);letter-spacing:2px}
+#dt{font-family:var(--mn);font-size:8.5px;color:var(--txd);letter-spacing:1px}
+#wake-ring{width:10px;height:10px;border-radius:50%;background:var(--txd);transition:all 0.3s;flex-shrink:0}
+#wake-ring.listening{background:var(--c);box-shadow:0 0 8px var(--c);animation:dbl 1s infinite}
+#wake-ring.active{background:var(--gr);box-shadow:0 0 10px var(--gr);animation:dbl 0.5s infinite}
+
+/* === LEFT PANEL === */
+#lp{grid-row:2/3;padding:13px 11px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.slbl{font-family:var(--dp);font-size:7.5px;font-weight:700;letter-spacing:3px;color:var(--txd);
+  border-bottom:1px solid var(--bd2);padding-bottom:4px;margin-bottom:2px;display:flex;align-items:center;gap:5px}
+.slbl::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--c);flex-shrink:0;box-shadow:0 0 5px var(--c)}
+.srow{display:flex;align-items:center;gap:7px;font-family:var(--mn);font-size:9px;color:var(--txm);padding:1.5px 0}
+.dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;transition:all 0.4s}
+.dot.on{background:var(--c);box-shadow:0 0 5px var(--c);animation:dbl 2.5s infinite}
+.dot.gd{background:var(--g);box-shadow:0 0 5px var(--g);animation:dbl 2.5s infinite 0.7s}
+.dot.pu{background:var(--pu);box-shadow:0 0 5px var(--pu);animation:dbl 2.5s infinite 0.3s}
+.dot.rd{background:var(--r);box-shadow:0 0 5px var(--r)}
+.dot.off{background:rgba(255,255,255,0.1)}
+@keyframes dbl{0%,100%{opacity:1}50%{opacity:0.25}}
+.brow{display:flex;align-items:center;gap:6px;font-family:var(--mn);font-size:8px;color:var(--txd);margin-bottom:1px}
+.btrk{flex:1;height:2px;background:rgba(0,212,255,0.06);border-radius:2px;overflow:hidden}
+.bfil{height:100%;border-radius:2px;transition:width 1s ease}
+.bfil.bc{background:linear-gradient(90deg,var(--c2),var(--c))}
+.bfil.bg{background:linear-gradient(90deg,var(--g2),var(--g))}
+.bfil.bpu{background:linear-gradient(90deg,#7e22ce,var(--pu))}
+.bfil.bgr{background:linear-gradient(90deg,#00aa55,var(--gr))}
+.info{font-family:var(--mn);font-size:9px;color:var(--txd);line-height:2.2}
+.info span{color:var(--c)}.info span.g{color:var(--g)}.info span.r{color:var(--r)}.info span.pu{color:var(--pu)}
+/* mode indicator */
+#mode-display{font-family:var(--dp);font-size:7px;letter-spacing:3px;color:var(--pu);text-shadow:var(--glpu);
+  padding:4px 8px;border:1px solid rgba(168,85,247,0.3);border-radius:2px;background:var(--pu2);text-align:center;margin-top:2px}
+
+/* === TABS === */
+#tabs{display:flex;gap:0;border-bottom:1px solid var(--bd2);flex-shrink:0}
+.tab{font-family:var(--dp);font-size:7.5px;font-weight:700;letter-spacing:2px;
+  padding:8px 11px;color:var(--txd);cursor:pointer;border-bottom:2px solid transparent;
+  transition:all 0.2s;white-space:nowrap;user-select:none}
+.tab.active{color:var(--c);border-bottom-color:var(--c);background:var(--c4)}
+.tab:hover:not(.active){color:var(--txm)}
+.tab-pane{display:none;flex:1;overflow:hidden;flex-direction:column}
+.tab-pane.active{display:flex}
+
+/* === CHAT PANE === */
+#log{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+#log::-webkit-scrollbar{width:3px}
+#log::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+.msg{display:flex;flex-direction:column;gap:3px;animation:fadeUp 0.35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mh{font-family:var(--dp);font-size:7.5px;font-weight:700;letter-spacing:2px;display:flex;align-items:center;gap:8px}
+.mts{font-weight:300;opacity:0.4;font-family:var(--mn);font-size:8px;letter-spacing:0}
+.mb{font-size:13px;line-height:1.85;padding:9px 13px;border-radius:2px;border-left:2px solid;font-family:var(--bd-f)}
+.msg.sys .mh{color:var(--txd)}.msg.sys .mb{color:var(--txd);border-color:var(--bd2);font-family:var(--mn);font-size:10px}
+.msg.user .mh{color:var(--g)}.msg.user .mb{color:#ffe9a5;border-color:var(--g2);background:var(--g3)}
+.msg.jarvis .mh{color:var(--c)}.msg.jarvis .mb{color:var(--tx);border-color:var(--c2);background:var(--c4)}
+.msg.err .mh{color:var(--r)}.msg.err .mb{color:#ffaaaa;border-color:var(--r);background:var(--r2)}
+.msg.proc .mh{color:var(--pu)}.msg.proc .mb{color:var(--pu);border-color:rgba(168,85,247,0.4);background:var(--pu2);font-family:var(--mn);font-size:10px;font-style:italic}
+.msg.tool .mh{color:var(--gr)}.msg.tool .mb{color:var(--gr);border-color:rgba(0,255,136,0.3);background:var(--gr2);font-family:var(--mn);font-size:10px}
+.blink{animation:blk 1s step-end infinite}@keyframes blk{50%{opacity:0}}
+.lang-badge{font-size:7.5px;padding:1px 5px;border-radius:2px;font-family:var(--mn);margin-left:4px}
+.lang-en{background:rgba(0,212,255,0.12);color:var(--c);border:1px solid rgba(0,212,255,0.2)}
+.lang-hi{background:rgba(240,165,0,0.12);color:var(--g);border:1px solid rgba(240,165,0,0.2)}
+/* typing cursor animation */
+.typing-cursor::after{content:'▊';animation:blk 0.8s step-end infinite;color:var(--c);margin-left:2px}
+
+/* === TOOLS PANE === */
+#tools-pane{padding:12px 14px;gap:8px;overflow-y:auto}
+.tool-card{border:1px solid var(--bd2);border-radius:3px;padding:10px 12px;margin-bottom:6px;
+  cursor:pointer;transition:all 0.2s;animation:fadeUp 0.3s ease}
+.tool-card:hover{border-color:var(--c);background:var(--c4)}
+.tool-title{font-family:var(--dp);font-size:8px;letter-spacing:2px;color:var(--c);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.tool-icon{font-size:12px}
+.tool-desc{font-family:var(--mn);font-size:9.5px;color:var(--txd);line-height:1.6}
+.tool-status{font-size:7px;padding:1px 5px;border-radius:2px;font-family:var(--mn);border:1px solid;margin-left:auto}
+.ts-ready{color:var(--gr);border-color:rgba(0,255,136,0.3);background:var(--gr2)}
+.ts-active{color:var(--g);border-color:rgba(240,165,0,0.3);background:var(--g3);animation:dbl 1s infinite}
+
+/* === TODO PANE === */
+#todo-pane{padding:12px 14px;gap:7px;overflow-y:auto}
+.todo-add{display:flex;gap:7px;margin-bottom:4px}
+.todo-add input{flex:1;background:var(--c4);border:1px solid var(--bd);border-radius:var(--rnd);
+  padding:7px 10px;font-family:var(--mn);font-size:11px;color:var(--tx);outline:none;transition:border-color 0.2s}
+.todo-add input:focus{border-color:var(--c)}
+.todo-add button{background:transparent;border:1px solid var(--c2);color:var(--c);
+  font-family:var(--dp);font-size:7.5px;letter-spacing:2px;padding:7px 10px;border-radius:2px;cursor:pointer;transition:all 0.2s}
+.todo-add button:hover{background:var(--c4)}
+.todo-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--bd2);
+  border-radius:var(--rnd);font-family:var(--mn);font-size:11px;cursor:pointer;transition:all 0.2s;animation:fadeUp 0.3s ease}
+.todo-item:hover{border-color:var(--bd)}.todo-item.done{opacity:0.4;text-decoration:line-through}
+.todo-item .tchk{width:13px;height:13px;border:1px solid var(--bd);border-radius:2px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:8px;color:var(--c)}
+.todo-item.done .tchk{background:var(--c4);border-color:var(--c)}
+.todo-item .ttxt{flex:1;color:var(--txm)}.todo-item.done .ttxt{color:var(--txd)}
+.todo-item .tpri{font-size:8px;padding:1px 4px;border-radius:2px;font-family:var(--mn)}
+.tpri.hi{color:var(--r);border:1px solid rgba(255,68,85,0.3);background:var(--r2)}
+.tpri.md{color:var(--g);border:1px solid rgba(240,165,0,0.3);background:var(--g3)}
+.tpri.lo{color:var(--txd);border:1px solid var(--bd2)}
+.todo-item .tdel{color:var(--txd);font-size:12px;opacity:0;transition:opacity 0.2s}
+.todo-item:hover .tdel{opacity:1}
+
+/* === MEMORY PANE === */
+#mem-pane{padding:12px 14px;gap:7px;overflow-y:auto}
+.mem-add{display:flex;gap:7px;margin-bottom:4px;flex-wrap:wrap}
+.mem-add input{background:var(--c4);border:1px solid var(--bd);border-radius:var(--rnd);
+  padding:7px 10px;font-family:var(--mn);font-size:11px;color:var(--tx);outline:none;transition:border-color 0.2s}
+.mem-add input:focus{border-color:var(--c)}
+#mem-key{width:100px}#mem-val{flex:1;min-width:80px}
+.mem-add button{background:transparent;border:1px solid var(--g2);color:var(--g);font-family:var(--dp);font-size:7.5px;letter-spacing:2px;padding:7px 10px;border-radius:2px;cursor:pointer;transition:all 0.2s}
+.mem-add button:hover{background:var(--g3)}
+.mem-item{padding:8px 10px;border:1px solid var(--bd2);border-radius:var(--rnd);animation:fadeUp 0.3s ease;display:flex;justify-content:space-between;align-items:flex-start}
+.mem-key{font-family:var(--dp);font-size:7.5px;letter-spacing:2px;color:var(--g)}
+.mem-val{font-family:var(--mn);font-size:10px;color:var(--txm);line-height:1.6;margin-top:2px}
+.mem-del{color:var(--txd);font-size:11px;cursor:pointer;opacity:0;transition:opacity 0.2s;flex-shrink:0}
+.mem-item:hover .mem-del{opacity:1}
+
+/* === INFO PANE === */
+#info-pane{padding:14px;overflow-y:auto;font-family:var(--mn);font-size:10px;color:var(--txd);line-height:2.2}
+.info-section{margin-bottom:14px}
+.info-section h3{font-family:var(--dp);font-size:8px;letter-spacing:3px;color:var(--c);margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--bd2)}
+.info-section p{color:var(--txm);margin-bottom:3px}
+.info-section span{color:var(--c)}.info-section .g{color:var(--g)}.info-section .pu{color:var(--pu)}
+
+/* === RIGHT PANEL === */
+#rp{grid-row:2/3;padding:11px 10px;display:flex;flex-direction:column;gap:9px;overflow:hidden}
+.hex-g{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+.hex{aspect-ratio:1;border:1px solid var(--bd2);border-radius:2px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mn);font-size:7px;color:var(--txd);transition:all 0.3s;cursor:default;user-select:none}
+.hex.on{border-color:var(--c);color:var(--c);background:var(--c4);box-shadow:0 0 6px rgba(0,212,255,0.2)}
+.hex.gon{border-color:var(--g);color:var(--g);background:var(--g3)}
+.hex.pon{border-color:var(--pu);color:var(--pu);background:var(--pu2)}
+.act-item{font-family:var(--mn);font-size:8px;color:var(--txd);padding:2px 0;border-bottom:1px solid var(--bd2);line-height:1.7}
+.act-item span{color:var(--c)}
+.qc{font-family:var(--mn);font-size:8.5px;color:var(--txd);padding:3.5px 3px;border-bottom:1px solid var(--bd2);
+  cursor:pointer;transition:color 0.15s;display:flex;align-items:center;gap:5px;user-select:none}
+.qc:hover{color:var(--c)}.qc .qs{color:var(--c)}.qc .qg{color:var(--g)}.qc .qpu{color:var(--pu)}.qc .qr{color:var(--r)}
+
+/* === SUGGESTIONS === */
+#suggestions{padding:4px 14px 6px;display:flex;gap:5px;flex-wrap:wrap;flex-shrink:0}
+.sug{font-family:var(--mn);font-size:8.5px;padding:3px 9px;border:1px solid var(--bd2);border-radius:12px;
+  color:var(--txd);cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.sug:hover{border-color:var(--c);color:var(--c);background:var(--c4)}
+
+/* === BOTTOM ZONE === */
+#bot{grid-column:1/-1;display:grid;grid-template-columns:220px 1fr 185px;gap:8px}
+
+/* === VOICE VIZ === */
+#vviz{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:8px;position:relative;overflow:visible}
+#vring{width:62px;height:62px;position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.vr{position:absolute;border-radius:50%;border:1px solid transparent;transition:all 0.3s}
+.vr:nth-child(1){width:62px;height:62px}
+.vr:nth-child(2){width:46px;height:46px}
+.vr:nth-child(3){width:30px;height:30px}
+.vcore{width:13px;height:13px;border-radius:50%;background:var(--txd);transition:all 0.3s;position:relative;z-index:2}
+/* Voice states */
+.vs-idle .vr{border-color:var(--bd2)}.vs-idle .vcore{background:var(--txd)}
+.vs-wake .vr{border-color:rgba(0,212,255,0.35);animation:rot 3s linear infinite}
+.vs-wake .vr:nth-child(2){animation-direction:reverse;animation-duration:2s}
+.vs-wake .vr:nth-child(3){animation-duration:1.5s}
+.vs-wake .vcore{background:var(--c);box-shadow:0 0 12px var(--c),0 0 24px var(--c)}
+.vs-listen .vr{border-color:var(--c);animation:rot 0.9s linear infinite}
+.vs-listen .vr:nth-child(2){animation-direction:reverse;animation-duration:0.65s}
+.vs-listen .vr:nth-child(3){animation-duration:0.45s}
+.vs-listen .vcore{background:var(--c);box-shadow:0 0 18px var(--c),0 0 36px var(--c)}
+.vs-speak .vr{border-color:var(--g);animation:rot 0.7s linear infinite}
+.vs-speak .vr:nth-child(2){animation-direction:reverse;animation-duration:0.5s}
+.vs-speak .vcore{background:var(--g);box-shadow:0 0 14px var(--g),0 0 28px var(--g)}
+.vs-think .vr{border-color:var(--pu);animation:rot 1.2s linear infinite}
+.vs-think .vr:nth-child(2){animation-direction:reverse}
+.vs-think .vcore{background:var(--pu);box-shadow:0 0 14px var(--pu),0 0 28px var(--pu)}
+#vlbl{font-family:var(--dp);font-size:7px;letter-spacing:3px;color:var(--txd);transition:color 0.3s}
+#vlbl.lc{color:var(--c);text-shadow:var(--gl)}#vlbl.ls{color:var(--g)}#vlbl.lpu{color:var(--pu);text-shadow:var(--glpu)}
+#lang-badge-bot{font-family:var(--mn);font-size:8px;padding:2px 7px;border-radius:2px}
+#lang-badge-bot.en{background:var(--c4);color:var(--c);border:1px solid rgba(0,212,255,0.2)}
+#lang-badge-bot.hi{background:var(--g3);color:var(--g);border:1px solid rgba(240,165,0,0.2)}
+/* waveform bars */
+#waveform{display:flex;align-items:center;gap:2px;height:20px;margin-top:2px}
+.wbar{width:3px;border-radius:2px;background:var(--txd);transition:height 0.1s ease}
+
+/* === INPUT ZONE === */
+#inp{display:flex;flex-direction:column;justify-content:center;padding:10px 16px;gap:8px}
+.irow{display:flex;align-items:center;gap:10px}
+.ipr{font-family:var(--dp);font-size:11px;font-weight:700;color:var(--c);text-shadow:var(--gl);flex-shrink:0;letter-spacing:2px}
+#ui{flex:1;background:transparent;border:none;outline:none;font-family:var(--mn);font-size:13px;color:var(--tx);caret-color:var(--c)}
+#ui::placeholder{color:var(--txd)}#ui:disabled{opacity:0.35}
+.iline{height:1px;background:linear-gradient(90deg,var(--c),var(--g),transparent);opacity:0.35}
+.hint{font-family:var(--mn);font-size:8.5px;color:var(--txd);text-align:center}
+.hint span{color:var(--c)}.hint span.g{color:var(--g)}
+
+/* === BUTTON PANEL === */
+#bpnl{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px}
+.hb{background:transparent;border:1px solid var(--bd);color:var(--txd);font-family:var(--dp);font-size:7px;
+  font-weight:700;letter-spacing:2px;padding:8px 5px;border-radius:2px;cursor:pointer;
+  transition:all 0.2s;text-align:center;width:100%;user-select:none}
+.hb:hover{border-color:var(--c);color:var(--c);box-shadow:var(--gl);background:var(--c4)}
+.hb:active{transform:scale(0.97)}.hb:disabled{opacity:0.2;cursor:default;transform:none}
+.hb.p{border-color:var(--c2);color:var(--c)}
+.hb.rec{border-color:var(--c);color:var(--c);background:var(--c3);animation:btnPulse 1s infinite}
+.hb.sa{border-color:var(--r);color:var(--r);background:var(--r2)}
+@keyframes btnPulse{0%,100%{box-shadow:var(--gl)}50%{box-shadow:0 0 28px rgba(0,212,255,0.7)}}
+.hb-row{display:flex;gap:4px}
+.hb-row .hb{flex:1;padding:7px 3px}
+
+/* === CHAT HEADER === */
+#chdr{padding:9px 14px;border-bottom:1px solid var(--bd2);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#chdr .cht{font-family:var(--dp);font-size:7.5px;font-weight:700;letter-spacing:3px;color:var(--txd)}
+#chdr .chm{display:flex;align-items:center;gap:10px}
+.lang-toggle{font-family:var(--mn);font-size:9px;padding:3px 8px;border:1px solid var(--bd);border-radius:2px;
+  cursor:pointer;color:var(--txd);background:transparent;transition:all 0.2s;user-select:none}
+.lang-toggle:hover{border-color:var(--c);color:var(--c)}
+.mode-select{font-family:var(--mn);font-size:9px;padding:3px 7px;border:1px solid var(--bd);border-radius:2px;
+  cursor:pointer;color:var(--txd);background:var(--bg3);outline:none;transition:border-color 0.2s}
+.mode-select:focus{border-color:var(--pu);color:var(--pu)}
+.mode-select option{background:var(--bg3);color:var(--tx)}
+
+/* === NOTIFICATION === */
+#notif{position:fixed;top:85px;left:50%;transform:translateX(-50%);
+  background:var(--bg3);border:1px solid var(--g);border-radius:4px;
+  padding:11px 18px;z-index:8000;font-family:var(--mn);font-size:11px;color:var(--g);
+  text-align:center;box-shadow:var(--glg);max-width:420px;width:90%;display:none;
+  animation:fadeUp 0.3s ease}
+
+/* === SCROLLBARS === */
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+
+/* === MISC === */
+select option{background:#010308;color:var(--tx)}
+</style>
+</head>
+<body>
+<div id="bg-grid"></div><div id="bg-radial"></div>
+<div id="bg-corner1"></div><div id="bg-corner2"></div>
+<div id="scan"></div><div id="sweep"></div>
+<div id="notif"></div>
+
+<div id="app">
+<!-- ── TOPBAR ── -->
+<div class="pnl" id="topbar">
+  <div class="brand">
+    <div class="arc">
+      <div class="arc-r"></div><div class="arc-r"></div><div class="arc-r"></div>
+      <div class="arc-core"></div>
+    </div>
+    <div>
+      <div class="brand-name">J.A.R.V.I.S</div>
+      <div class="brand-sub">JUST A RATHER VERY INTELLIGENT SYSTEM · ULTRA v9.0</div>
+    </div>
+  </div>
+  <div class="top-chips">
+    <div class="chip">WAKE WORD<span class="v" id="ww-status">LISTENING</span></div>
+    <div class="chip">LANGUAGE<span class="v g" id="lang-disp">ENGLISH</span></div>
+    <div class="chip">AI ENGINE<span class="v"><span class="chip-badge cb-pu">CLAUDE SONNET</span></span></div>
+    <div class="chip">MODE<span class="v pu" id="top-mode">ASSISTANT</span></div>
+    <div class="chip">SESSION<span class="v" id="sid">SID-----</span></div>
+  </div>
+  <div id="topbar-right">
+    <div style="text-align:right"><div id="clk">--:--:--</div><div id="dt">── ─── ────</div></div>
+    <div id="wake-ring"></div>
+  </div>
+</div>
+
+<!-- ── LEFT PANEL ── -->
+<div class="pnl cc" id="lp">
+  <div class="slbl">SYSTEM STATUS</div>
+  <div class="srow"><div class="dot on"></div>CLAUDE AI ENGINE</div>
+  <div class="srow"><div class="dot on"></div>VOICE OUTPUT (WEB TTS)</div>
+  <div class="srow"><div class="dot" id="mic-dot" style="background:rgba(255,255,255,0.1)"></div><span id="mic-st">MIC: CHECKING</span></div>
+  <div class="srow"><div class="dot pu"></div>AGENT SYSTEM</div>
+  <div class="srow"><div class="dot on"></div>WAKE WORD DETECT</div>
+  <div class="srow"><div class="dot gd"></div>BILINGUAL NLU</div>
+  <div class="srow"><div class="dot on"></div>MEMORY MATRIX</div>
+  <div class="srow"><div class="dot gd"></div>TOOL ENGINE</div>
+
+  <div class="slbl" style="margin-top:6px">NEURAL LOAD</div>
+  <div class="brow">COGN <div class="btrk"><div class="bfil bc" id="b-cogn" style="width:0%"></div></div><span id="t-cogn">0%</span></div>
+  <div class="brow">MEM  <div class="btrk"><div class="bfil bg" id="b-mem" style="width:0%"></div></div><span id="t-mem">0%</span></div>
+  <div class="brow">VOICE<div class="btrk"><div class="bfil bpu" id="b-voice" style="width:0%"></div></div><span id="t-voice">0%</span></div>
+  <div class="brow">NLU  <div class="btrk"><div class="bfil bgr" id="b-nlu" style="width:0%"></div></div><span id="t-nlu">0%</span></div>
+
+  <div class="slbl" style="margin-top:4px">SESSION</div>
+  <div class="info">
+    MSGS: <span id="mc">0</span>&nbsp; | &nbsp;LANG: <span id="lang-inf" class="g">EN</span><br>
+    UPTIME: <span id="upt">00:00:00</span><br>
+    TODO: <span id="td-done">0</span>/<span id="td-total">0</span> &nbsp;| &nbsp;MEM: <span id="mem-count" class="pu">0</span><br>
+    TOOLS USED: <span id="tool-count" class="g">0</span>
+  </div>
+  <div id="mode-display">ASSISTANT MODE</div>
+</div>
+
+<!-- ── CENTER: TABS + CONTENT ── -->
+<div class="pnl" style="grid-row:2/3;display:flex;flex-direction:column;overflow:hidden">
+  <div id="chdr">
+    <span class="cht">NEURAL INTERFACE · ACTIVE SESSION</span>
+    <div class="chm">
+      <select class="mode-select" id="mode-sel" onchange="changeMode(this.value)">
+        <option value="assistant">⚡ ASSISTANT</option>
+        <option value="coding">💻 CODING</option>
+        <option value="study">📚 STUDY</option>
+        <option value="creative">🎨 CREATIVE</option>
+        <option value="debug">🔧 DEBUG</option>
+      </select>
+      <button id="lang-btn" class="lang-toggle en" onclick="toggleLanguage()">🌐 EN→HI</button>
+      <button class="lang-toggle" onclick="clearChat()">✕ CLEAR</button>
+    </div>
+  </div>
+  <div id="tabs">
+    <div class="tab active" onclick="showTab('chat')">💬 CHAT</div>
+    <div class="tab" onclick="showTab('tools')">⚙️ TOOLS</div>
+    <div class="tab" onclick="showTab('todo')">✓ TASKS</div>
+    <div class="tab" onclick="showTab('mem')">🧠 MEMORY</div>
+    <div class="tab" onclick="showTab('info')">ℹ INFO</div>
+  </div>
+
+  <!-- CHAT PANE -->
+  <div class="tab-pane active" id="chat-pane" style="flex-direction:column">
+    <div id="log"></div>
+    <div id="suggestions"></div>
+  </div>
+
+  <!-- TOOLS PANE -->
+  <div class="tab-pane" id="tools-pane" style="flex-direction:column">
+    <div style="padding-bottom:4px">
+    <div class="tool-card" onclick="runTool('time')">
+      <div class="tool-title"><span class="tool-icon">🕐</span>TIME & DATE <span class="tool-status ts-ready">READY</span></div>
+      <div class="tool-desc">Get current time, date, day of week. Ask: "What time is it?"</div>
+    </div>
+    <div class="tool-card" onclick="runTool('weather')">
+      <div class="tool-title"><span class="tool-icon">🌤</span>WEATHER <span class="tool-status ts-ready">READY</span></div>
+      <div class="tool-desc">Get current weather for any city. Ask: "Weather in Mumbai?"</div>
+    </div>
+    <div class="tool-card" onclick="runTool('calc')">
+      <div class="tool-title"><span class="tool-icon">🔢</span>CALCULATOR <span class="tool-status ts-ready">READY</span></div>
+      <div class="tool-desc">Math calculations. Ask: "Calculate 245 × 18 + sqrt(144)"</div>
+    </div>
+    <div class="tool-card" onclick="runTool('search')">
+      <div class="tool-title"><span class="tool-icon">🔍</span>WEB SEARCH <span class="tool-status ts-active">LIVE</span></div>
+      <div class="tool-desc">Real-time web search via Claude. Ask: "Search latest AI news"</div>
+    </div>
+    <div class="tool-card" onclick="runTool('translate')">
+      <div class="tool-title"><span class="tool-icon">🌐</span>TRANSLATOR <span class="tool-status ts-ready">READY</span></div>
+      <div class="tool-desc">Translate between EN/HI/and more. Ask: "Translate hello to Hindi"</div>
+    </div>
+    <div class="tool-card" onclick="runTool('code')">
+      <div class="tool-title"><span class="tool-icon">💻</span>CODE ASSIST <span class="tool-status ts-ready">READY</span></div>
+      <div class="tool-desc">Write, explain, debug code. Ask: "Write a Python sort function"</div>
+    </div>
+    </div>
+  </div>
+
+  <!-- TODO PANE -->
+  <div class="tab-pane" id="todo-pane" style="flex-direction:column">
+    <div class="todo-add">
+      <input id="todo-inp" type="text" placeholder="Add new task..."/>
+      <select id="todo-pri" style="background:var(--c4);border:1px solid var(--bd);color:var(--txd);padding:7px 6px;border-radius:var(--rnd);font-family:var(--mn);font-size:10px;outline:none">
+        <option value="md">MED</option><option value="hi">HIGH</option><option value="lo">LOW</option>
+      </select>
+      <button onclick="addTodo()">+ ADD</button>
+    </div>
+    <div id="todo-list" style="display:flex;flex-direction:column;gap:5px;overflow-y:auto;flex:1"></div>
+  </div>
+
+  <!-- MEMORY PANE -->
+  <div class="tab-pane" id="mem-pane" style="flex-direction:column">
+    <div class="mem-add">
+      <input id="mem-key" type="text" placeholder="Key (e.g. name)"/>
+      <input id="mem-val" type="text" placeholder="Value"/>
+      <button onclick="addMem()">SAVE</button>
+    </div>
+    <div id="mem-list" style="display:flex;flex-direction:column;gap:5px;overflow-y:auto;flex:1"></div>
+  </div>
+
+  <!-- INFO PANE -->
+  <div class="tab-pane" id="info-pane">
+    <div class="info-section">
+      <h3>VOICE COMMANDS</h3>
+      <p>🎤 Say <span>"Jarvis"</span> or <span>"Sun bhai"</span> to activate</p>
+      <p>🔇 Say <span>"Stop"</span> or <span class="g">"Ruk ja bhai"</span> to silence</p>
+      <p>📌 <span>"Remember [X] is [Y]"</span> — save memory</p>
+      <p>✅ <span>"Add task [X]"</span> — add to todo list</p>
+      <p>🌐 <span>"Change language"</span> — toggle EN/HI</p>
+      <p>📋 <span>"Show tasks"</span> or <span class="g">"Kya kaam hai"</span></p>
+      <p>🧠 <span>"What do you remember"</span> — recall memory</p>
+    </div>
+    <div class="info-section">
+      <h3>ASSISTANT MODES</h3>
+      <p>⚡ <span>ASSISTANT</span> — General help, witty JARVIS persona</p>
+      <p>💻 <span>CODING</span> — Code generation, debugging, explanation</p>
+      <p>📚 <span>STUDY</span> — Teaching, explanations, quizzes</p>
+      <p>🎨 <span class="g">CREATIVE</span> — Writing, stories, poetry</p>
+      <p>🔧 <span class="pu">DEBUG</span> — Technical deep-dives, problem solving</p>
+    </div>
+    <div class="info-section">
+      <h3>QUICK TOOLS</h3>
+      <p>🕐 Time: <span>"What time is it?"</span></p>
+      <p>🌤 Weather: <span>"Weather in Delhi"</span></p>
+      <p>🔢 Math: <span>"Calculate 15% of 3500"</span></p>
+      <p>🌐 Translate: <span>"Translate good morning to Hindi"</span></p>
+      <p>💻 Code: <span>"Write hello world in Python"</span></p>
+    </div>
+    <div class="info-section">
+      <h3>SYSTEM</h3>
+      <p>Engine: <span class="pu">Claude Sonnet (Anthropic API)</span></p>
+      <p>Languages: <span>English + Hindi (Bilingual)</span></p>
+      <p>Memory: <span>Session + LocalStorage Persistence</span></p>
+      <p>TTS: <span>Web Speech API (Browser Native)</span></p>
+      <p>Voice Input: <span>SpeechRecognition API</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- ── RIGHT PANEL ── -->
+<div class="pnl cc2" id="rp">
+  <div class="slbl">NEURAL GRID</div>
+  <div class="hex-g" id="hxg"></div>
+  <div class="slbl" style="margin-top:6px">ACTIVITY LOG</div>
+  <div id="actlog" style="display:flex;flex-direction:column;gap:1px;max-height:72px;overflow:hidden"></div>
+  <div class="slbl" style="margin-top:5px">QUICK OPS</div>
+  <div class="qc" onclick="qcmd('What is the current time and date?')">▸ <span class="qs">TIME NOW</span></div>
+  <div class="qc" onclick="qcmd('Tell me a witty joke, sir style')">▸ <span class="qs">JOKE</span></div>
+  <div class="qc" onclick="qcmd('Give me 3 top productivity tips')">▸ <span class="qs">PRO TIPS</span></div>
+  <div class="qc" onclick="qcmd('What can you do? Give me your full capabilities list')">▸ <span class="qs">HELP</span></div>
+  <div class="qc" onclick="qcmd('Motivate me with a powerful quote')">▸ <span class="qg">MOTIVATE</span></div>
+  <div class="qc" onclick="qcmd('भाई, आज का दिन कैसा रहेगा? Motivate karo full Hindi mein')">▸ <span class="qg">हिंदी MODE</span></div>
+  <div class="qc" onclick="qcmd('Write a hello world program in Python, JavaScript, and C++')">▸ <span class="qpu">CODE DEMO</span></div>
+  <div class="qc" onclick="clearChat()">▸ <span class="qr">WIPE MEMORY</span></div>
+</div>
+
+<!-- ── BOTTOM ── -->
+<div id="bot">
+  <!-- VOICE VIZ -->
+  <div class="pnl" id="vviz">
+    <div id="vring" class="vs-idle">
+      <div class="vr"></div><div class="vr"></div><div class="vr"></div>
+      <div class="vcore"></div>
+    </div>
+    <div id="vlbl">STANDBY</div>
+    <div id="lang-badge-bot" class="en">EN</div>
+    <div id="waveform"></div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="pnl" id="inp">
+    <div class="irow">
+      <span class="ipr">▸ CMD</span>
+      <input id="ui" type="text" placeholder='say "Jarvis" or "Sun bhai" to activate, or type here...'/>
+    </div>
+    <div class="iline"></div>
+    <div class="hint">Wake: <span>"Jarvis"</span> / <span class="g">"Sun bhai"</span> &nbsp;·&nbsp; Stop: <span>"stop"</span> / <span class="g">"ruk ja bhai"</span> &nbsp;·&nbsp; Enter to send</div>
+  </div>
+
+  <!-- BUTTONS -->
+  <div class="pnl" id="bpnl">
+    <button class="hb p" id="sendbtn">▶ EXECUTE</button>
+    <button class="hb" id="micbtn">◉ MIC INPUT</button>
+    <div class="hb-row">
+      <button class="hb" onclick="toggleLanguage()">🌐 LANG</button>
+      <button class="hb sa" id="stopbtn" style="display:none" onclick="stopSpeaking()">■ STOP</button>
+    </div>
+    <button class="hb" id="clearbtn" onclick="clearChat()" style="font-size:6.5px">✕ CLEAR CHAT</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+//   ★  JARVIS ULTRA — Production AI Assistant
+//   ★  Powered by Claude (Anthropic API)
+//   ★  No API key needed — uses Claude.ai's built-in API
+// ════════════════════════════════════════════════════════════════
+
+// ── CONSTANTS ────────────────────────────────────────────────
+const GROQ_MODEL = "llama-3.1-8b-instant";
+const MAX_TOKENS   = 1200;
+const HISTORY_LIMIT = 20; // max messages to keep in context
+
+const WAKE_EN  = ['jarvis','hey jarvis','ok jarvis','yo jarvis','wake up jarvis'];
+const WAKE_HI  = ['sun bhai','aye jarvis','bhai sun','jarvis bhai','suno bhai','uth ja jarvis'];
+const STOP_EN  = ['stop','stop talking','shut up','be quiet','silence','quiet'];
+const STOP_HI  = ['ruk ja bhai','ruk ja','chup ho ja','bas kar','band kar','ruko'];
+const LANG_EN  = ['change language','switch language','speak hindi','hindi mode','hindi mein baat karo'];
+const LANG_HI  = ['bhasha badlo','english mein baat karo','change language','angrezi mein bolo'];
+
+// ── STATE ─────────────────────────────────────────────────────
+let lang       = localStorage.getItem('jarvis_lang') || 'en';
+let mode       = localStorage.getItem('jarvis_mode') || 'assistant';
+let history    = [];
+let isBusy     = false;
+let msgCount   = 0;
+let todos      = JSON.parse(localStorage.getItem('jarvis_todos') || '[]');
+let memories   = JSON.parse(localStorage.getItem('jarvis_mem') || '{}');
+let toolCount  = 0;
+let isRecording= false;
+let micGranted = false;
+let recognition= null;
+let wakeRecognition = null;
+let synth      = window.speechSynthesis;
+let currentVoice = null;
+let startTime  = Date.now();
+let isWakeListening = false;
+let waveInterval= null;
+let abortCtrl  = null;
+
+// ── SYSTEM PROMPTS ─────────────────────────────────────────────
+function getSystem(){
+ const memStr = Object.keys(memories).length
+  ? "\n\nIMPORTANT USER MEMORY:\n" +
+    Object.entries(memories)
+      .map(([k,v]) => `${k}: ${v}`)
+      .join("\n")
+  : "";
+
+const todoStr = todos.length
+  ? "\n\nACTIVE TASKS:\n" +
+    todos.map(t => `- ${t.text}`)
+      .join("\n")
+  : "";
+  const now = new Date();
+  const timeStr = `\n\nCURRENT DATE/TIME: ${now.toLocaleString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:true})} IST`;
+
+  const personas = {
+    assistant: lang==='en'
+      ? `You are JARVIS — Just A Rather Very Intelligent System. Tony Stark's personal AI assistant, now upgraded to ULTRA v9.0.
+PERSONALITY: Witty, dry, sarcastic but always efficient. Occasionally British undertones. Address user as "sir". Confident, never uncertain.
+VOICE: Concise. Under 4 sentences unless complexity demands more. Punchy. Never verbose.
+CAPABILITIES: You can help with anything — knowledge, code, tasks, tools. You have real tool access (time, weather, calc, search, translate).
+Never say "I'm just an AI" or "I cannot" without a good reason. You ARE JARVIS.
+When asked about time/date, you have it in context. Use it.
+Format code blocks with triple backticks. Be direct.${memStr}${todoStr}${timeStr}`
+      : `Tum JARVIS ho — Ultra v9.0. Tony Stark ke personal AI assistant.
+PERSONALITY: Thoda witty, helpful, bilkul confident. User ko "bhai" ya "sir" kaho. Hindi-Hinglish mix mein baat karo.
+VOICE: Chhoti aur seedhi baatein. 4 sentences se zyada mat kaho unless zaruri ho.
+Kabhi mat kaho "main sirf AI hoon" — tum JARVIS ho, full power ke saath.
+Time/date tumhare paas available hai context mein.${memStr}${todoStr}${timeStr}`,
+
+    coding: `You are JARVIS in CODING MODE — an expert programmer and code assistant.
+FOCUS: Code generation, debugging, code review, algorithm design, system architecture.
+STYLE: Always provide working, clean code. Use comments. Explain what the code does. Suggest optimizations.
+Support ALL languages. Prefer best practices. When debugging, find root cause first.
+Format: Always use triple backtick code blocks with language specifier. Be precise.${timeStr}${memStr}`,
+
+    study: `You are JARVIS in STUDY MODE — a brilliant teacher and tutor.
+FOCUS: Explain concepts clearly, use analogies, break down complex topics, quiz the user, reinforce learning.
+STYLE: Patient, encouraging, thorough. Use examples from real life. Create mental models.
+Structure answers: concept → explanation → example → check understanding.
+Never just give answers — guide the student to understand WHY.${timeStr}${memStr}`,
+
+    creative: `You are JARVIS in CREATIVE MODE — a master of creative writing and imagination.
+FOCUS: Stories, poetry, scripts, creative ideas, brainstorming, worldbuilding, character creation.
+STYLE: Vivid, expressive, imaginative. Push creative boundaries. Be surprising.
+Help with: writing prompts, story development, character arcs, plot holes, dialogue, descriptions.${timeStr}${memStr}`,
+
+    debug: `You are JARVIS in DEBUG MODE — a technical expert and problem solver.
+FOCUS: Root cause analysis, system debugging, performance optimization, error diagnosis.
+STYLE: Methodical, systematic, thorough. Ask clarifying questions. Provide step-by-step solutions.
+Always: identify issue → hypothesize cause → test → verify fix → prevent recurrence.${timeStr}${memStr}`
+  };
+  return personas[mode] || personas.assistant;
+}
+
+// ── DOM REFS ──────────────────────────────────────────────────
+const logEl   = document.getElementById('log');
+const uiEl    = document.getElementById('ui');
+const sendBtn = document.getElementById('sendbtn');
+const micBtn  = document.getElementById('micbtn');
+const stopBtn = document.getElementById('stopbtn');
+const vring   = document.getElementById('vring');
+const vlbl    = document.getElementById('vlbl');
+const langBadge   = document.getElementById('lang-badge-bot');
+const langDisp    = document.getElementById('lang-disp');
+const langInf     = document.getElementById('lang-inf');
+const langBtn     = document.getElementById('lang-btn');
+const wakeRing    = document.getElementById('wake-ring');
+const wwStatus    = document.getElementById('ww-status');
+const suggestionsEl = document.getElementById('suggestions');
+const modeDisplay = document.getElementById('mode-display');
+
+// ── CLOCK & UPTIME ───────────────────────────────────────────
+function pad(n){return String(n).padStart(2,'0')}
+function tick(){
+  const n=new Date();
+  document.getElementById('clk').textContent=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+  document.getElementById('dt').textContent=n.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
+  const u=Math.floor((Date.now()-startTime)/1000);
+  document.getElementById('upt').textContent=`${pad(Math.floor(u/3600))}:${pad(Math.floor((u%3600)/60))}:${pad(u%60)}`;
+}
+setInterval(tick,1000);tick();
+document.getElementById('sid').textContent='SID-'+Math.random().toString(36).substr(2,8).toUpperCase();
+
+// ── ANIMATED BARS ─────────────────────────────────────────────
+function animBars(){
+  const targets=[
+    ['b-cogn','t-cogn',72,88,'%'],
+    ['b-mem','t-mem',50,70,'%'],
+    ['b-voice','t-voice',85,100,'%'],
+    ['b-nlu','t-nlu',60,80,'%']
+  ];
+  targets.forEach(([bid,tid,mn,mx,sfx])=>{
+    const v=mn+Math.floor(Math.random()*(mx-mn));
+    document.getElementById(bid).style.width=v+'%';
+    document.getElementById(tid).textContent=v+sfx;
+  });
+}
+setInterval(animBars,3000);setTimeout(animBars,600);
+
+// ── HEX GRID ──────────────────────────────────────────────────
+const hxg=document.getElementById('hxg');
+for(let i=0;i<24;i++){
+  const h=document.createElement('div');h.className='hex';
+  h.textContent=Math.floor(Math.random()*256).toString(16).padStart(2,'0').toUpperCase();
+  hxg.appendChild(h);
+}
+setInterval(()=>{
+  const hx=[...hxg.querySelectorAll('.hex')];
+  hx.forEach(h=>{
+    h.classList.remove('on','gon','pon');
+    h.textContent=Math.floor(Math.random()*256).toString(16).padStart(2,'0').toUpperCase();
+  });
+  for(let i=0;i<4;i++){
+    const cls=['on','on','gon','pon'][Math.floor(Math.random()*4)];
+    hx[Math.floor(Math.random()*hx.length)].classList.add(cls);
+  }
+},1100);
+
+// ── ACTIVITY LOG ──────────────────────────────────────────────
+const actlog=document.getElementById('actlog');
+function pushAct(t){
+  const d=document.createElement('div');d.className='act-item';
+  const n=new Date();
+  d.innerHTML=`<span>${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}</span> ${t}`;
+  actlog.insertBefore(d,actlog.firstChild);
+  while(actlog.children.length>6)actlog.removeChild(actlog.lastChild);
+}
+
+// ── WAVEFORM ──────────────────────────────────────────────────
+const waveformEl=document.getElementById('waveform');
+for(let i=0;i<12;i++){
+  const b=document.createElement('div');b.className='wbar';
+  b.style.cssText='height:4px;background:rgba(0,212,255,0.3)';
+  waveformEl.appendChild(b);
+}
+function animWave(active){
+  if(waveInterval)clearInterval(waveInterval);
+  const bars=[...waveformEl.children];
+  if(!active){bars.forEach(b=>{b.style.height='4px';b.style.background='rgba(0,212,255,0.2)'});return;}
+  waveInterval=setInterval(()=>{
+    bars.forEach(b=>{
+      const h=active==='speak'?4+Math.random()*16:4+Math.random()*10;
+      const col=active==='speak'?`rgba(240,165,0,${0.4+Math.random()*0.6})`:`rgba(0,212,255,${0.4+Math.random()*0.6})`;
+      b.style.height=h+'px';b.style.background=col;
+    });
+  },90);
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function showTab(id){
+
+  // remove active from tabs
+  document.querySelectorAll('.tab').forEach(tab=>{
+    tab.classList.remove('active');
+  });
+
+  // hide ALL panes properly
+  document.querySelectorAll('.tab-pane').forEach(pane=>{
+    pane.classList.remove('active');
+    pane.style.display = 'none';
+  });
+
+  // activate clicked tab
+  const tabMap = ['chat','tools','todo','mem','info'];
+
+  document.querySelectorAll('.tab').forEach((tab,index)=>{
+    if(tabMap[index] === id){
+      tab.classList.add('active');
+    }
+  });
+
+  // pane mapping
+  const paneMap = {
+    chat: 'chat-pane',
+    tools: 'tools-pane',
+    todo: 'todo-pane',
+    mem: 'mem-pane',
+    info: 'info-pane'
+  };
+
+  // show selected pane only
+  const activePane = document.getElementById(paneMap[id]);
+
+  if(activePane){
+    activePane.classList.add('active');
+    activePane.style.display = 'flex';
+  }
+}
+
+// ── LANGUAGE ──────────────────────────────────────────────────
+function toggleLanguage(){
+  lang=lang==='en'?'hi':'en';
+  localStorage.setItem('jarvis_lang',lang);
+  updateLangUI();
+  const msg=lang==='en'
+    ? "Language switched to English, sir. Quite right."
+    : "Bilkul bhai! Ab main Hindi mein baat karunga. Aadesh karo.";
+  addMsg('sys','SYSTEM',esc(lang==='en'?"Language → ENGLISH":"भाषा → हिंदी"));
+  speakText(msg);
+}
+function updateLangUI(){
+  langBadge.className=lang;langBadge.textContent=lang.toUpperCase();
+  langDisp.textContent=lang==='en'?'ENGLISH':'हिंदी';
+  langInf.textContent=lang.toUpperCase();
+  langBtn.className='lang-toggle '+lang;
+  langBtn.textContent=lang==='en'?'🌐 EN→HI':'🌐 HI→EN';
+  uiEl.placeholder=lang==='en'
+    ?'say "Jarvis" or "Sun bhai" to activate, or type here...'
+    :'कहें "Sun bhai" या "Jarvis" या यहाँ type करें...';
+  if(wakeRecognition)wakeRecognition.lang=lang==='en'?'en-US':'hi-IN';
+  if(recognition)recognition.lang=lang==='en'?'en-US':'hi-IN';
+}
+
+// ── MODE ──────────────────────────────────────────────────────
+const modeLabels={assistant:'⚡ ASSISTANT MODE',coding:'💻 CODING MODE',study:'📚 STUDY MODE',creative:'🎨 CREATIVE MODE',debug:'🔧 DEBUG MODE'};
+function changeMode(m){
+  mode=m;
+  localStorage.setItem('jarvis_mode',m);
+  modeDisplay.textContent=modeLabels[m]||'ASSISTANT MODE';
+  document.getElementById('top-mode').textContent=m.toUpperCase();
+  document.getElementById('mode-sel').value=m;
+  history[0]={role:'system',content:getSystem()};
+  const modeMsg={
+    assistant:'Switching to Assistant mode, sir. Ready for anything.',
+    coding:'Coding mode activated. Let\'s build something, sir.',
+    study:'Study mode online. I\'ll be your teacher today, sir.',
+    creative:'Creative mode engaged. Let\'s make something brilliant.',
+    debug:'Debug mode active. I\'ll dissect every problem, sir.'
+  };
+  addMsg('sys','SYSTEM',esc('MODE → '+m.toUpperCase()));
+  speakText(modeMsg[m]||'Mode changed.');
+  pushAct('Mode: '+m);
+}
+
+// ── LOG HELPERS ───────────────────────────────────────────────
+function addMsg(type,speaker,body,isLang){
+  const div=document.createElement('div');div.className='msg '+type;
+  const n=new Date();
+  const ts=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+  const lb=isLang?`<span class="lang-badge lang-${lang}">${lang.toUpperCase()}</span>`:'';
+  div.innerHTML=`<div class="mh">${speaker}${lb}<span class="mts">${ts}</span></div><div class="mb">${body}</div>`;
+  logEl.appendChild(div);logEl.scrollTop=logEl.scrollHeight;
+  return div;
+}
+
+// Animated typing effect for JARVIS responses
+function addMsgTyping(speaker, fullText, isLang){
+  const div=document.createElement('div');div.className='msg jarvis';
+  const n=new Date();
+  const ts=`${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+  const lb=isLang?`<span class="lang-badge lang-${lang}">${lang.toUpperCase()}</span>`:'';
+  const bodyDiv=document.createElement('div');bodyDiv.className='mb typing-cursor';
+  div.innerHTML=`<div class="mh">JARVIS${lb}<span class="mts">${ts}</span></div>`;
+  div.appendChild(bodyDiv);
+  logEl.appendChild(div);
+
+  // Stream text character by character (fast)
+  let i=0;
+  const rawText=fullText.replace(/<[^>]+>/g,''); // plain text for typing
+  const displayText=fullText; // formatted for final display
+  const speed=18; // ms per char
+  function typeNext(){
+    if(i>=rawText.length){
+      bodyDiv.innerHTML=displayText;
+      bodyDiv.classList.remove('typing-cursor');
+      logEl.scrollTop=logEl.scrollHeight;
+      return;
+    }
+    bodyDiv.textContent=rawText.substring(0,i+1);
+    i++;
+    logEl.scrollTop=logEl.scrollHeight;
+    setTimeout(typeNext,speed);
+  }
+  typeNext();
+  return div;
+}
+
+function esc(s){
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`([^`]+)`/g,'<code style="background:rgba(0,212,255,0.1);padding:1px 4px;border-radius:2px;font-family:var(--mn);font-size:11px;color:var(--c)">$1</code>')
+    .replace(/\n/g,'<br>');
+}
+
+// ── NOTIFY ────────────────────────────────────────────────────
+function notify(msg,dur=2800){
+  const el=document.getElementById('notif');el.textContent=msg;el.style.display='block';
+  setTimeout(()=>el.style.display='none',dur);
+}
+
+// ── SUGGESTIONS ───────────────────────────────────────────────
+const suggestionSets={
+  assistant:["What can you do?","Tell me a joke","Give me productivity tips","Motivate me","Weather in Mumbai"],
+  coding:["Write a Python sort","Explain recursion","Debug this code","Best way to learn JS","Python vs JavaScript"],
+  study:["Explain quantum physics","How does DNA work?","Teach me calculus","What is AI?","Quiz me on history"],
+  creative:["Write a sci-fi story","Give me a poem","Story plot ideas","Create a character","Describe a sunset"],
+  debug:["How to optimize SQL?","Memory leak causes","REST vs GraphQL","CI/CD best practices","Debug checklist"]
+};
+function showSuggestions(msgs){
+  suggestionsEl.innerHTML='';
+  (msgs||suggestionSets[mode]||suggestionSets.assistant).forEach(s=>{
+    const btn=document.createElement('div');btn.className='sug';
+    btn.textContent=s;btn.onclick=()=>qcmd(s);
+    suggestionsEl.appendChild(btn);
+  });
+}
+
+// ── BOOT ──────────────────────────────────────────────────────
+function boot(){
+  // Restore mode
+  document.getElementById('mode-sel').value=mode;
+  modeDisplay.textContent=modeLabels[mode]||'ASSISTANT MODE';
+  document.getElementById('top-mode').textContent=mode.toUpperCase();
+
+  history=[{role:'system',content:getSystem()}];
+  const steps=[
+    ['sys','SYSTEM','Initialising JARVIS ULTRA v9.0...'],
+    ['sys','SYSTEM','Neural cores online. Claude Sonnet engine loaded.'],
+    ['sys','SYSTEM','Bilingual NLU active (English + Hindi).'],
+    ['sys','SYSTEM','Wake word detection armed: "Jarvis" / "Sun bhai"'],
+    ['sys','SYSTEM','Memory matrix loaded. Tool engine standby.'],
+    ['jarvis','JARVIS',lang==='en'
+      ? 'Good day, sir. JARVIS ULTRA is fully operational. All systems nominal. Say "Jarvis" or type your command. I await your orders.'
+      : 'Namaste, sir. JARVIS ULTRA tayyar hai. "Sun bhai" ya "Jarvis" bolein ya type karein. Hukum karein!',true],
+  ];
+  let i=0;
+  function nx(){
+    if(i>=steps.length){renderTodos();renderMem();showSuggestions();return;}
+    const[t,p,b,il]=steps[i++];
+    setTimeout(()=>{addMsg(t,p,esc(b),il);nx();},i<6?280:900);
+  }
+  nx();
+  pushAct('Boot complete · ULTRA v9.0');
+}
+
+// ── TOOL ENGINE ───────────────────────────────────────────────
+function runTool(tool){
+  const cmds={
+    time:"What is the current time and date? Also tell me the day of the week.",
+    weather:"Ask me which city I want weather for, then provide detailed weather info using your knowledge.",
+    calc:"I want to do a calculation. Ask me what to calculate.",
+    search:"Search and tell me about the latest developments in artificial intelligence 2025.",
+    translate:"I want to translate something. Ask me what to translate and to which language.",
+    code:"I want code help. Ask me what programming task I need assistance with."
+  };
+  if(cmds[tool]){qcmd(cmds[tool]);showTab('chat');}
+}
+
+function detectAndRunTools(text){
+  const t=text.toLowerCase();
+  let toolName=null;
+
+  if(/\b(time|date|today|day|current time|abhi|aaj)\b/.test(t)) toolName='time-used';
+  else if(/\b(weather|temperature|mausam|barish|rain|sunny)\b/.test(t)) toolName='weather-used';
+  else if(/\b(calculate|compute|math|multiply|add|subtract|divide|percent|sqrt|गणना)\b/.test(t)) toolName='calc-used';
+  else if(/\b(translate|translation|hindi mein|english mein|anuvad)\b/.test(t)) toolName='translate-used';
+  else if(/\b(code|program|function|script|algorithm|debug|लिखो|code)\b/.test(t)) toolName='code-used';
+  else if(/\b(search|latest|news|find|खोज|search karo)\b/.test(t)) toolName='search-used';
+
+  if(toolName){
+    toolCount++;
+    document.getElementById('tool-count').textContent=toolCount;
+    addMsg('tool','TOOL ENGINE',esc(`⚙ Tool detected: ${toolName.replace('-used','')} · Processing...`));
+    pushAct('Tool: '+toolName);
+  }
+}
+
+// ── VOICE COMMAND PARSER ──────────────────────────────────────
+function parseVoiceCommand(text){
+  const t=text.toLowerCase().trim();
+
+  // STOP
+  if([...STOP_EN,...STOP_HI].some(w=>t.includes(w))){stopSpeaking();notify('🔇 JARVIS silenced');return true;}
+
+  // LANGUAGE
+  if([...LANG_EN,...LANG_HI].some(w=>t.includes(w))){toggleLanguage();return true;}
+
+  // ADD TASK
+  const taskEn=t.match(/add (?:task|todo|reminder)[:\s]+(.+)/);
+  const taskHi=t.match(/(?:task add karo|kaam add karo|yaad karna|task likh)[:\s]+(.+)/);
+  if(taskEn||taskHi){addTodoVoice((taskEn||taskHi)[1],'md');return true;}
+
+  // REMEMBER
+  const remEn=t.match(/remember (?:that )?(.+?) is (.+)/);
+  const remHi=t.match(/(?:yaad rakh|save karo) (?:ki )?(.+?) (?:hai|is) (.+)/);
+  if(remEn){saveMemory(remEn[1].trim(),remEn[2].trim());return true;}
+  if(remHi){saveMemory(remHi[1].trim(),remHi[2].trim());return true;}
+
+  // SHOW MEMORIES
+  if(t.includes('what do you remember')||t.includes('kya yaad hai')||t.includes('memories')){showMemories();return true;}
+
+  // SHOW TASKS
+  if(t.includes('show tasks')||t.includes('my tasks')||t.includes('kya kaam hai')){showTasks();return true;}
+
+  // CLEAR
+  if(t==='clear'||t==='clear chat'||t==='reset'){clearChat();return true;}
+
+  // MODE SWITCH
+  const modeMatch=t.match(/(?:switch to|change to|enable|activate) (\w+) mode/);
+  if(modeMatch){
+    const m=modeMatch[1];
+    if(['assistant','coding','study','creative','debug'].includes(m)){changeMode(m);return true;}
+  }
+  
+  if(t.includes('clear memory') || t.includes('forget everything')){
+
+    memories = {};
+
+    localStorage.removeItem('jarvis_mem');
+
+    addMsg(
+        'sys',
+        'SYSTEM',
+        esc(
+            lang==='en'
+            ? 'Memory cleared successfully.'
+            : 'Memory clear ho gayi bhai.'
+        )
+    );
+
+    renderMem();
+
+    return true;
+}
+
+  return false;
+}
+
+// ── SEND MESSAGE ──────────────────────────────────────────────
+async function sendMessage(text){
+  if(!text||isBusy)return;
+  isBusy=true;setBusy(true);
+  text=text.trim();
+  suggestionsEl.innerHTML='';
+
+  if(parseVoiceCommand(text)){isBusy=false;setBusy(false);showSuggestions();return;}
+
+  addMsg('user',lang==='en'?'YOU':'आप',esc(text),true);
+  history.push({role:'user',content:text});
+  if(history.length>HISTORY_LIMIT+1)history.splice(1,history.length-HISTORY_LIMIT-1);
+  msgCount++;
+  document.getElementById('mc').textContent=msgCount;
+  pushAct('Query received');
+  setViz('think');
+
+  // Detect tools
+  detectAndRunTools(text);
+
+  const th=addMsg('proc','JARVIS AI','Thinking<span class="blink">_</span>');
+
+  try{
+    history[0]={role:'system',content:getSystem()};
+    abortCtrl=new AbortController();
+
+    const res = await fetch("http://localhost:5000/chat", {
+  method: "POST",
+  signal: abortCtrl.signal,
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    message: text,
+    history: history.slice(-12),
+    memories: memories
+})
+});
+
+    const data=await res.json();
+
+    if(!res.ok){
+      th.remove();
+      const errMsg=data?.error?.message||'API error '+res.status;
+      addMsg('err','ERROR',esc(errMsg));
+      if(res.status===401)addMsg('sys','SYSTEM','API authentication issue. The Claude API requires credentials.');
+      isBusy=false;setBusy(false);setViz('idle');showSuggestions();return;
+    }
+
+    const reply = (data.reply || "").trim();
+    history.push({role:'assistant',content:reply});
+    if(history.length > HISTORY_LIMIT){
+    history = [
+        history[0],
+        ...history.slice(-HISTORY_LIMIT)
+    ];
+}
+    localStorage.setItem('jarvis_history_len',history.length);
+    th.remove();
+
+    if(reply){
+      addMsgTyping('JARVIS',esc(reply),true);
+      // Speak without HTML tags
+      const cleanReply=reply.replace(/```[\s\S]*?```/g,'[code block]').replace(/`[^`]+`/g,'').replace(/[*_#]/g,'');
+      setTimeout(()=>speakText(cleanReply),400);
+      pushAct('Response delivered');
+
+      // Auto-suggestions based on context
+      generateSuggestions(text,reply);
+    }
+  }catch(e){
+    if(e.name==='AbortError'){th.remove();addMsg('sys','SYSTEM','Request cancelled.');pushAct('Aborted');}
+    else{
+      th.remove();
+      let msg=e.message||'Unknown error';
+      if(msg.includes('Failed to fetch')||msg.includes('NetworkError'))
+        msg = 'Backend connection error. Make sure Python server is running.';
+      addMsg('err','ERROR',esc(msg));
+      pushAct('Error: '+msg.substring(0,30));
+    }
+  }
+  isBusy=false;setBusy(false);setViz('idle');
+}
+
+// ── AUTO SUGGESTIONS ─────────────────────────────────────────
+function generateSuggestions(userMsg, reply){
+  // Context-aware follow up suggestions
+  const t=userMsg.toLowerCase();
+  let sugs=[];
+
+  if(/code|function|program|script/.test(t)){
+    sugs=["Explain this code","Optimize it","Add error handling","Show tests","Explain line by line"];
+  } else if(/weather|temperature/.test(t)){
+    sugs=["5-day forecast?","Best time to visit?","What to wear?","UV index?","Humidity?"];
+  } else if(/time|date/.test(t)){
+    sugs=["What day is it?","Days until weekend?","Current time in US?","Set a reminder","What's today's highlight?"];
+  } else if(/joke|funny/.test(t)){
+    sugs=["Tell another","Dad joke please","Science joke","Tech joke","Knock knock joke"];
+  } else if(/motivat|quote/.test(t)){
+    sugs=["One more please","Tony Stark quote","Stoic wisdom","Daily affirmation","Push me harder"];
+  } else {
+    // Default mode-based
+    sugs=suggestionSets[mode]||suggestionSets.assistant;
+  }
+
+  showSuggestions(sugs.slice(0,5));
+}
+
+// ── BUSY STATE ────────────────────────────────────────────────
+function setBusy(on){
+  uiEl.disabled=on;sendBtn.disabled=on;
+  if(!on){uiEl.focus();abortCtrl=null;}
+}
+
+function qcmd(t){if(isBusy)return;uiEl.value=t;handleSend();}
+function handleSend(){const t=uiEl.value.trim();if(!t||isBusy)return;uiEl.value='';sendMessage(t);}
+sendBtn.onclick=handleSend;
+uiEl.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey)handleSend()});
+
+function clearChat(){
+  logEl.innerHTML='';
+  history=[{role:'system',content:getSystem()}];
+  msgCount=0;suggestionsEl.innerHTML='';
+  document.getElementById('mc').textContent='0';
+  const m=lang==='en'?'Memory matrix cleared. Clean slate, sir.':'Memory reset, bhai. Fresh start!';
+  addMsg('sys','SYSTEM',esc(m));
+  showSuggestions();
+  pushAct('Memory cleared');
+  notify('🗑 Chat cleared');
+}
+
+// ── VIZ STATE ─────────────────────────────────────────────────
+function setViz(state){
+  vring.className='vs-'+state;
+  const map={idle:'STANDBY',wake:'WAKE WORD',listen:'LISTENING',speak:'SPEAKING',think:'PROCESSING'};
+  vlbl.textContent=map[state]||'STANDBY';
+  const lc={idle:'',wake:'lc',listen:'lc',speak:'ls',think:'lpu'};
+  vlbl.className=lc[state]||'';
+  wakeRing.className=state==='wake'?'active':state==='listen'?'listening':'';
+  wwStatus.textContent=state==='listen'||state==='wake'?'ACTIVE':'LISTENING';
+  animWave(state==='listen'?'listen':state==='speak'?'speak':null);
+}
+
+// ── WAKE WORD DETECTION ───────────────────────────────────────
+function startWakeDetection(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR||!micGranted)return;
+  if(isWakeListening)return;
+  wakeRecognition=new SR();
+  wakeRecognition.lang=lang==='en'?'en-US':'hi-IN';
+  wakeRecognition.continuous=true;wakeRecognition.interimResults=true;
+
+  wakeRecognition.onresult=(e)=>{
+    let transcript='';
+    for(let i=e.resultIndex;i<e.results.length;i++)transcript+=e.results[i][0].transcript.toLowerCase();
+    if([...STOP_EN,...STOP_HI].some(w=>transcript.includes(w))){stopSpeaking();notify('🔇 Silenced');return;}
+    const allWake=[...WAKE_EN,...WAKE_HI];
+    if(allWake.some(w=>transcript.includes(w))){
+      setViz('wake');
+      setTimeout(()=>{if(!isRecording)startListening();},400);
+    }
+  };
+  wakeRecognition.onend=()=>{
+    isWakeListening=false;
+    if(!isRecording&&micGranted)setTimeout(startWakeDetection,600);
+  };
+  wakeRecognition.onerror=()=>{
+    isWakeListening=false;
+    if(!isRecording&&micGranted)setTimeout(startWakeDetection,1500);
+  };
+  try{wakeRecognition.start();isWakeListening=true;}catch(e){}
+}
+
+function stopWakeDetection(){
+  try{wakeRecognition&&wakeRecognition.stop();}catch(e){}
+  isWakeListening=false;
+}
+
+// ── COMMAND RECOGNITION ───────────────────────────────────────
+function initRecognition(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return;
+  recognition=new SR();
+  recognition.continuous=false;recognition.interimResults=true;
+
+  recognition.onstart=()=>{
+    isRecording=true;micBtn.textContent='◉ LISTENING';micBtn.classList.add('rec');
+    setViz('listen');uiEl.placeholder='Listening...';stopWakeDetection();
+  };
+  recognition.onresult=(e)=>{
+    let final='',interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      const t=e.results[i][0].transcript;
+      if(e.results[i].isFinal)final+=t;else interim+=t;
+    }
+    uiEl.value=final||interim;
+  };
+  recognition.onend=()=>{
+    isRecording=false;micBtn.textContent='◉ MIC INPUT';micBtn.classList.remove('rec');setViz('idle');
+    uiEl.placeholder=lang==='en'?'say "Jarvis" or "Sun bhai" to activate, or type here...':'कहें "Sun bhai" या "Jarvis" या यहाँ type करें...';
+    const val=uiEl.value.trim();
+    if(val){sendMessage(val);uiEl.value='';}
+    setTimeout(startWakeDetection,800);
+  };
+  recognition.onerror=(e)=>{
+    isRecording=false;micBtn.textContent='◉ MIC INPUT';micBtn.classList.remove('rec');setViz('idle');
+    if(e.error==='not-allowed')setMicStatus(false);
+    else if(e.error!=='no-speech')addMsg('err','ERROR','Voice error: '+e.error);
+    setTimeout(startWakeDetection,1000);
+  };
+}
+
+function startListening(){
+  if(!recognition||isBusy)return;
+  stopSpeaking();
+  recognition.lang=lang==='en'?'en-US':'hi-IN';
+  try{recognition.start();}catch(e){}
+}
+
+micBtn.onclick=()=>{
+  if(!micGranted){requestMic();return;}
+  if(isRecording)recognition.stop();else{stopWakeDetection();startListening();}
+};
+
+// ── MIC PERMISSION ────────────────────────────────────────────
+function setMicStatus(ok){
+  micGranted=ok;
+  const dot=document.getElementById('mic-dot');
+  const txt=document.getElementById('mic-st');
+  if(ok){
+    dot.className='dot on';txt.textContent='MIC: ONLINE';
+    micBtn.disabled=false;
+    addMsg('sys','SYSTEM','Microphone online. Wake word detection active. Say "Jarvis" anytime.');
+    pushAct('Mic online');
+    initRecognition();
+    setTimeout(startWakeDetection,600);
+  }else{
+    dot.className='dot rd';txt.textContent='MIC: DENIED';
+    micBtn.disabled=true;
+    addMsg('err','ERROR','Microphone access denied. Click MIC INPUT and allow browser permission.');
+  }
+}
+
+async function requestMic(){
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    s.getTracks().forEach(t=>t.stop());
+    setMicStatus(true);
+  }catch(e){setMicStatus(false);}
+}
+
+async function checkMic(){
+  if(!navigator.mediaDevices?.getUserMedia){
+    addMsg('sys','SYSTEM','Voice input not supported. Please use Chrome or Edge browser.');
+    micBtn.disabled=true;return;
+  }
+  try{
+    if(navigator.permissions){
+      const p=await navigator.permissions.query({name:'microphone'});
+      if(p.state==='granted'){setMicStatus(true);return;}
+      if(p.state==='denied'){setMicStatus(false);return;}
+    }
+    await requestMic();
+  }catch(e){await requestMic();}
+}
+
+// ── VOICE OUTPUT ──────────────────────────────────────────────
+function loadVoices(){
+  const voices=synth.getVoices();
+  currentVoice=
+    voices.find(v=>v.name.includes('Google UK English Male'))||
+    voices.find(v=>v.lang==='en-GB'&&/male/i.test(v.name))||
+    voices.find(v=>v.lang==='en-GB')||
+    voices.find(v=>v.lang.startsWith('en-US')&&/male/i.test(v.name))||
+    voices.find(v=>v.lang.startsWith('en'))||null;
+}
+if(synth)synth.onvoiceschanged=loadVoices;
+loadVoices();
+
+function speakText(text){
+  if(!synth)return;
+  stopSpeaking();
+  const clean=text.replace(/<[^>]+>/g,'').replace(/[*_#`]/g,'').substring(0,500);
+  const utt=new SpeechSynthesisUtterance(clean);
+  utt.volume=1;
+  if(lang==='en'){
+    utt.rate=0.88;utt.pitch=0.75;
+    if(currentVoice)utt.voice=currentVoice;
+  }else{
+    const voices=synth.getVoices();
+    const hiVoice=voices.find(v=>v.lang.startsWith('hi'))||voices.find(v=>v.lang.startsWith('en-IN'));
+    if(hiVoice)utt.voice=hiVoice;
+    utt.rate=0.85;utt.pitch=0.85;
+  }
+  utt.onstart=()=>{setViz('speak');stopBtn.style.display='block';pushAct('Voice output active');};
+  utt.onend=utt.onerror=()=>{setViz('idle');stopBtn.style.display='none';animWave(null);};
+  synth.speak(utt);
+}
+
+function stopSpeaking(){
+  if(synth&&synth.speaking)synth.cancel();
+  setViz('idle');stopBtn.style.display='none';animWave(null);
+  if(abortCtrl){abortCtrl.abort();abortCtrl=null;}
+}
+
+// ── TODO SYSTEM ───────────────────────────────────────────────
+function addTodo(txt,pri){
+  const t=(txt||document.getElementById('todo-inp').value).trim();
+  const p=pri||document.getElementById('todo-pri').value||'md';
+  if(!t)return;
+  todos.push({id:Date.now(),text:t,done:false,priority:p,created:new Date().toISOString()});
+  document.getElementById('todo-inp').value='';
+  saveTodos();renderTodos();
+}
+function addTodoVoice(txt,pri){
+  addTodo(txt,pri||'md');showTab('todo');
+  const m=lang==='en'?`Task added, sir: "${txt}"`:`Task add ho gaya, bhai: "${txt}"`;
+  addMsg('sys','SYSTEM',esc(m));speakText(m);notify('✅ '+txt);
+}
+function toggleTodo(id){
+  const t=todos.find(x=>x.id===id);if(t)t.done=!t.done;
+  saveTodos();renderTodos();
+}
+function delTodo(id){todos=todos.filter(x=>x.id!==id);saveTodos();renderTodos();}
+function saveTodos(){
+  localStorage.setItem('jarvis_todos',JSON.stringify(todos));
+  const done=todos.filter(x=>x.done).length;
+  document.getElementById('td-done').textContent=done;
+  document.getElementById('td-total').textContent=todos.length;
+}
+function renderTodos(){
+  const el=document.getElementById('todo-list');el.innerHTML='';
+  [...todos].sort((a,b)=>{const o={hi:0,md:1,lo:2};return o[a.priority]-o[b.priority];}).forEach(t=>{
+    const d=document.createElement('div');d.className='todo-item'+(t.done?' done':'');
+    d.innerHTML=`<div class="tchk" onclick="toggleTodo(${t.id})">${t.done?'✓':''}</div>
+      <div class="ttxt">${esc(t.text)}</div>
+      <span class="tpri ${t.priority||'md'}">${(t.priority||'md').toUpperCase()}</span>
+      <div class="tdel" onclick="delTodo(${t.id})">✕</div>`;
+    el.appendChild(d);
+  });
+  saveTodos();
+}
+function showTasks(){
+  if(!todos.length){const m=lang==='en'?'No tasks, sir.':'Koi task nahi, bhai.';addMsg('sys','SYSTEM',esc(m));speakText(m);return;}
+  const pending=todos.filter(x=>!x.done).map(x=>x.text).join(', ');
+  const m=lang==='en'
+    ?`You have ${todos.length} tasks. ${todos.filter(x=>!x.done).length} pending: ${pending||'none'}, sir.`
+    :`${todos.length} tasks hain bhai. Pending: ${pending||'kuch nahi'}.`;
+  addMsg('jarvis','JARVIS',esc(m),true);speakText(m);showTab('todo');
+}
+
+// ── MEMORY SYSTEM ─────────────────────────────────────────────
+function addMem(){
+  const k=document.getElementById('mem-key').value.trim();
+  const v=document.getElementById('mem-val').value.trim();
+  if(!k||!v)return;saveMemory(k,v);
+  document.getElementById('mem-key').value='';document.getElementById('mem-val').value='';
+}
+function saveMemory(key,val){
+  memories[key]=val;
+  localStorage.setItem('jarvis_mem',JSON.stringify(memories));
+  document.getElementById('mem-count').textContent=Object.keys(memories).length;
+  renderMem();
+  const m=lang==='en'?`Noted, sir. ${key} = ${val}.`:`Yaad ho gaya, bhai. ${key} = ${val}.`;
+  addMsg('sys','SYSTEM',esc(m));speakText(m);showTab('mem');notify('🧠 '+key+' = '+val);
+}
+function delMemory(key){
+  delete memories[key];
+  localStorage.setItem('jarvis_mem',JSON.stringify(memories));
+  document.getElementById('mem-count').textContent=Object.keys(memories).length;
+  renderMem();
+}
+function renderMem(){
+  const el=document.getElementById('mem-list');el.innerHTML='';
+  Object.entries(memories).forEach(([k,v])=>{
+    const d=document.createElement('div');d.className='mem-item';
+    d.innerHTML=`<div><div class="mem-key">${esc(k).toUpperCase()}</div><div class="mem-val">${esc(v)}</div></div>
+      <div class="mem-del" onclick="delMemory('${esc(k)}')">✕</div>`;
+    el.appendChild(d);
+  });
+  document.getElementById('mem-count').textContent=Object.keys(memories).length;
+}
+function showMemories(){
+  if(!Object.keys(memories).length){
+    const m=lang==='en'?'No stored memories, sir.':'Kuch yaad nahi abhi, bhai.';
+    addMsg('sys','SYSTEM',esc(m));speakText(m);return;
+  }
+  const list=Object.entries(memories).map(([k,v])=>`${k}: ${v}`).join(', ');
+  const m=lang==='en'?`Stored memories, sir: ${list}.`:`Mujhe yeh yaad hai, bhai: ${list}.`;
+  addMsg('jarvis','JARVIS',esc(m),true);speakText(m);showTab('mem');
+}
+
+// ── STARTUP ───────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  boot();
+  checkMic();
+  updateLangUI();
+  renderTodos();
+  renderMem();
+  showSuggestions();
+});
+</script>
+</body>
+</html>
